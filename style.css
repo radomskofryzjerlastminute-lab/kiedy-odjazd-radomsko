@@ -60,3 +60,13 @@ nav button{min-width:0;padding:4px 2px;overflow-wrap:anywhere}@media(max-width:4
 #bilety h2{margin-top:30px}#bilety h2:first-child{margin-top:0}
 .kup.dr{background:none;color:inherit;border:2px solid var(--lin);font-weight:500}
 @media(max-width:350px){nav{gap:0;padding-left:2px;padding-right:2px}nav button{font-size:11px;padding:4px 0}.ceny{padding:4px 10px;font-size:14px}.ceny th,.ceny td{padding-left:6px}.ceny thead th{font-size:12px}}
+
+/* maskotka: kotek Minutek (macha; po dotknięciu podskakuje) */
+.minutek{flex:none;padding:0;border:0;background:none;cursor:pointer;width:98px;-webkit-tap-highlight-color:transparent}
+.minutek img{display:block;width:100%;height:auto;transform-origin:50% 100%}
+.minutek.hop img{animation:minutekhop .7s ease-out}
+@keyframes minutekhop{0%{transform:scale(1.06,.9)}35%{transform:translateY(-22px) scale(.97,1.04)}65%{transform:translateY(0) scale(1.05,.93)}82%{transform:translateY(-6px)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.minutek.hop img{animation:none}}
+.powitanie{display:flex;align-items:center;justify-content:center;gap:12px;margin:26px 0 10px}
+.powitanie .dymek{margin:0;background:var(--k);color:var(--ink);border-radius:16px;padding:10px 13px;font-size:.95rem;line-height:1.3;font-weight:600;text-align:left}
+.powitanie[hidden]{display:none}

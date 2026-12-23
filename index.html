@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikona-180.png">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <header><div class="sr"><img src="ikona.svg" width="52" height="52" alt=""><div><h1>Kiedy odjazd?</h1><p>Radomsko i okolice</p></div><time id="zegar"></time></div></header>
@@ -31,6 +31,10 @@
     <div class="rz"><button type="button" class="ch" id="dTeraz">Teraz</button><button type="button" class="ch" id="dPozniej">Inny czas</button><span class="rz" id="dKiedy" hidden><input type="date" id="dData" aria-label="Dzień wyjazdu"><input type="time" id="dGodz" aria-label="Godzina wyjazdu"></span></div>
     <div id="dOstatnie"></div>
     <div id="dojWynik"></div>
+    <div class="powitanie" id="minutekBox">
+      <button class="minutek" type="button" aria-label="Kotek Minutek – dotknij, podskoczy" onclick="var m=this;m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop')"><picture><source media="(prefers-reduced-motion: reduce)" srcset="minutek-stoi.webp"><img src="minutek.webp" alt="" width="280" height="402"></picture></button>
+      <p class="dymek">Cześć, tu Minutek!<br>Dokąd dziś jedziemy? 🚌</p>
+    </div>
   </section>
   <section id="odjazdy" hidden>
     <div class="pole"><label for="skad">Przystanek MPK</label><input id="skad" type="search" autocomplete="off" placeholder="Np. Dworzec, Plac 3 Maja, Szpital"><div class="podp" id="podpS" hidden></div></div>
@@ -59,7 +63,7 @@
   </section>
 </main>
 <script>/* film milknie po zmianie zakładki */document.addEventListener("click",function(){setTimeout(function(){var f=document.getElementById("film");if(f&&!f.offsetParent&&!f.paused)f.pause();},50);});</script>
-<script src="dojazd.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="dojazd.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

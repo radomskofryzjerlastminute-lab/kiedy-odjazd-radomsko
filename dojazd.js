@@ -240,7 +240,7 @@
     var a = document.activeElement; if (a !== $("dSkad")) $("dSkad").value = S.z ? S.z.n : ""; if (a !== $("dDokad")) $("dDokad").value = S.c ? S.c.n : "";
     $("dTeraz").setAttribute("aria-pressed", String(!S.d)); $("dPozniej").setAttribute("aria-pressed", String(!!S.d)); $("dKiedy").hidden = !S.d; if (S.d) { $("dData").value = S.d; $("dGodz").value = S.t; }
     var c = S.c ? [] : pamiec(); $("dOstatnie").innerHTML = c.length ? "<h2>Ostatnie cele</h2><div class=\"rz\">" + c.map(function (x, i) { return '<button type="button" class="ch" data-cel-nr="' + i + '">' + esc(x.n) + "</button>"; }).join("") + "</div>" : "";
-    $("dojWynik").innerHTML = wyniki();
+    $("dojWynik").innerHTML = wyniki(); if ($("minutekBox")) $("minutekBox").hidden = !!S.c; // kotek tylko, zanim wybierzesz cel
   }
   function pole(inp, box, ktore) {
     var l = [], poz = -1;
