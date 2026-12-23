@@ -16,7 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikona-180.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header><div class="sr"><img src="ikona.svg" width="52" height="52" alt=""><div><h1>Kiedy odjazd?</h1><p>Radomsko i okolice</p></div><time id="zegar"></time></div></header>
@@ -41,6 +41,8 @@
   <section id="bilety" hidden></section>
   <section id="linie" hidden></section>
   <section id="pomoc" hidden>
+    <h2>Zobacz, jak to działa</h2>
+    <video id="film" src="film.mp4" poster="film.jpg" controls playsinline preload="none" width="720" height="1280" aria-label="Film: jak działa Kiedy odjazd?" style="display:block;width:100%;max-width:270px;height:auto;margin:14px 0 0;border-radius:18px;background:#17573f"></video>
     <h2>Skąd są godziny</h2>
     <div id="zrodla"></div>
     <p class="uw">To godziny z rozkładu, a nie położenie pojazdów na żywo. Przed ważną podróżą sprawdź komunikaty przewoźnika.</p>
@@ -56,7 +58,8 @@
     <p class="cicho">Radomsko Last Minute. Aplikacja nieoficjalna, niezwiązana z przewoźnikami. Ulubione, ostatnie cele i lokalizacja zostają w Twoim telefonie. Wyjątek: „Pokaż drogę na mapie” otwiera Mapy Google i przekazuje im oba punkty. Położenie przystanków, adresy i drogi piesze: © autorzy <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
   </section>
 </main>
-<script src="dojazd.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script>/* film milknie po zmianie zakładki */document.addEventListener("click",function(){setTimeout(function(){var f=document.getElementById("film");if(f&&!f.offsetParent&&!f.paused)f.pause();},50);});</script>
+<script src="dojazd.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
