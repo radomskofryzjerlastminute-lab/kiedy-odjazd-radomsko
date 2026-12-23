@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kiedy odjazd? Rozkład jazdy Radomsko i okolice</title>
-<meta name="description" content="Jak dojechać: trasa od drzwi do drzwi, czas dojścia i przesiadki. Odjazdy autobusów MPK Radomsko oraz pociągów i PKS z Radomska i do Radomska.">
+<meta name="description" content="Jak dojechać: trasa od drzwi do drzwi, czas dojścia i przesiadki. Odjazdy autobusów MPK Radomsko oraz pociągów i PKS z Radomska i do Radomska. Ceny biletów i linki do zakupu.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17573f">
 <meta property="og:title" content="Kiedy odjazd? Radomsko i okolice">
@@ -16,11 +16,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikona-180.png">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header><div class="sr"><img src="ikona.svg" width="52" height="52" alt=""><div><h1>Kiedy odjazd?</h1><p>Radomsko i okolice</p></div><time id="zegar"></time></div></header>
-<nav aria-label="Zakładki"><button type="button" data-v="dojazd">Dojazd</button><button type="button" data-v="odjazdy">Odjazdy</button><button type="button" data-v="okolice">Pociągi i PKS</button><button type="button" data-v="linie">Linie</button><button type="button" data-v="pomoc">Pomoc</button></nav>
+<nav aria-label="Zakładki"><button type="button" data-v="dojazd">Dojazd</button><button type="button" data-v="odjazdy">Odjazdy</button><button type="button" data-v="okolice">Pociągi i PKS</button><button type="button" data-v="bilety">Bilety</button><button type="button" data-v="linie">Linie</button><button type="button" data-v="pomoc">Pomoc</button></nav>
 <main>
   <noscript><p>Do działania potrzebny jest włączony JavaScript.</p></noscript>
   <section id="dojazd" hidden>
@@ -38,6 +38,7 @@
     <div id="przyst"></div>
   </section>
   <section id="okolice" hidden></section>
+  <section id="bilety" hidden></section>
   <section id="linie" hidden></section>
   <section id="pomoc" hidden>
     <h2>Skąd są godziny</h2>
@@ -55,7 +56,7 @@
     <p class="cicho">Radomsko Last Minute. Aplikacja nieoficjalna, niezwiązana z przewoźnikami. Ulubione, ostatnie cele i lokalizacja zostają w Twoim telefonie. Wyjątek: „Pokaż drogę na mapie” otwiera Mapy Google i przekazuje im oba punkty. Położenie przystanków, adresy i drogi piesze: © autorzy <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
   </section>
 </main>
-<script src="dojazd.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="dojazd.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

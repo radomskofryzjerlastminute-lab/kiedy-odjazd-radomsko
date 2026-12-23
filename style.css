@@ -53,3 +53,10 @@ input[type=date]{width:auto;min-height:46px;padding:6px 10px}
 .etapy{list-style:none;margin:6px 0 0;padding:0}.etapy li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--lin);line-height:1.4}.etapy li>b{font-variant-numeric:tabular-nums}.etapy small{display:block;color:var(--mut);font-size:14px;margin-top:3px}.etapy .nr{display:inline-block;min-width:34px;padding:1px 7px;font-size:14px}
 nav button{min-width:0;padding:4px 2px;overflow-wrap:anywhere}@media(max-width:430px){nav{gap:2px;padding-left:4px;padding-right:4px}nav button{font-size:13px}}@media(max-width:350px){nav button{font-size:12px}}
 .etapy small b{display:inline;min-width:0}
+.kup{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:14px;background:var(--a);color:var(--ain);font-weight:700;font-size:15px;line-height:1.25;text-decoration:none}.lista .kup{margin-top:8px}
+.tx{border:0;background:none;padding:10px 0;margin:-10px 0;color:inherit;text-decoration:underline;cursor:pointer;text-align:left}.lista .tx{margin:0;font-size:14px}
+.bil{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+.ceny{width:100%;table-layout:auto;border-collapse:separate;border-spacing:0;background:var(--k);border-radius:20px;padding:4px 14px;font-variant-numeric:tabular-nums}.ceny th,.ceny td{padding:10px 0 10px 10px;border-top:1px solid var(--lin);text-align:right;line-height:1.3}.ceny th:first-child{text-align:left;padding-left:0}.ceny tbody th{font-weight:500}.ceny td{font-weight:700;white-space:nowrap}.ceny thead th{border:0;font-size:14px;color:var(--mut)}
+#bilety h2{margin-top:30px}#bilety h2:first-child{margin-top:0}
+.kup.dr{background:none;color:inherit;border:2px solid var(--lin);font-weight:500}
+@media(max-width:350px){nav{gap:0;padding-left:2px;padding-right:2px}nav button{font-size:11px;padding:4px 0}.ceny{padding:4px 10px;font-size:14px}.ceny th,.ceny td{padding-left:6px}.ceny thead th{font-size:12px}}

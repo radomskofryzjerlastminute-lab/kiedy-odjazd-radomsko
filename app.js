@@ -1,7 +1,7 @@
 /* Kiedy odjazd? Radomsko. miasto.json = MPK Radomsko, okolice.json = pociągi i PKS */
 (function () {
   "use strict";
-  var M, U, cele = { z: [], do: [] }, idx = {}, nazwy = [], linie = [], ileP = 12, dzien = null, ok = { typ: "", cel: "", wcz: false, ile: 25, kier: "z" }, lin = null, gps = null;
+  var M, U, C, cele = { z: [], do: [] }, idx = {}, nazwy = [], linie = [], ileP = 12, dzien = null, ok = { typ: "", cel: "", wcz: false, ile: 25, kier: "z" }, lin = null, gps = null;
   function $(i) { return document.getElementById(i); }
   function pam(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } return null; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
@@ -59,6 +59,7 @@
     var h = '<div class="gora"><h2>' + esc(n) + '</h2><button type="button" class="ch" data-u aria-pressed="' + u + '">' + (u ? "★ Ulubiony" : "☆ Dodaj") + "</button></div>" + wyborDnia() +
       (stan.c ? '<div class="gora"><p>Tylko kursy przez: <b>' + esc(stan.c) + '</b></p><button type="button" class="ch" data-bezcelu>Wszystkie</button></div>'
         : '<div class="pole"><label for="cel">Dokąd? (niekoniecznie)</label><input id="cel" type="search" autocomplete="off" placeholder="Pokaże kursy bez przesiadki"><div class="podp" id="podpC" hidden></div></div>') + uwagiMiasto(d, l.map(function (x) { return x.l; }));
+    var ce = stan.c && cenaMpk(n, stan.c); h += '<p>' + (ce ? "Bilet normalny: <b>" + zl(ce) + "</b>" : stan.c || C.strefy[n] === "n" ? "Tej trasy nie ma w cenniku, o cenę zapytaj w MPK" : C.strefy[n] === "p" ? "Bilet normalny: <b>6 zł</b>" : "Bilet normalny: <b>4 zł</b> w mieście, <b>6 zł</b> poza miasto") + '. <button type="button" class="tx" data-v="bilety">Ulgi i darmowe przejazdy</button></p>';
     if (l.length) h += '<ul class="lista">' + l.slice(0, ileP).map(function (x) {
       return '<li><span class="nr">' + esc(x.l) + "</span><span>" + esc(x.k) + (x.c ? ", przez Plac 3 Maja" : "") + "<small>przystanek nr " + esc(x.s) + (x.p !== null ? ", na miejscu " + hm(x.p) : "") + '</small></span><span class="t">' + hm(x.t) + (d === t.d ? "<small>" + za(x.t - t.m) + "</small>" : "") + "</span></li>";
     }).join("") + "</ul>" + (l.length > ileP ? '<button type="button" class="ch" data-wiecej>Pokaż więcej</button>' : "");
@@ -138,7 +139,7 @@
       var tr = pow ? st.concat([["Radomsko", k[4]]]) : st;
       return "<li" + (min ? ' class="minelo"' : "") + '><span class="nr p' + k[0] + '">' + (k[0] === 1 ? "ŁKA" : esc(poc ? k[2] : "PKS")) + "</span><span>" + (pow ? "z: " : "") + esc(kon[0]) + "<small>" + esc(p.n) + (poc ? " " + esc(k[1]) + (k[3] ? " " + esc(k[3]) : "") : "") + (pow ? "" : ", " + esc(k[5])) + "</small>" +
         (g ? "<small>" + g + "</small>" : "") + (przez ? "<small>" + esc(przez) + "</small>" : "") + (k[7] ? '<small class="ost">' + esc(k[7]) + "</small>" : "") + (x === ost ? '<small class="ost">Ostatni tego dnia' + (ok.typ || ok.cel ? " na tej liście" : "") + "</small>" : "") +
-        (tr.length > 1 && tr[0][1] !== null ? "<details><summary>Trasa</summary>" + tr.map(function (s) { return "<small><b>" + hm(s[1]) + "</b> " + esc(s[0]) + "</small>"; }).join("") + "</details>" : "") +
+        (tr.length > 1 && tr[0][1] !== null ? "<details><summary>Trasa</summary>" + tr.map(function (s) { return "<small><b>" + hm(s[1]) + "</b> " + esc(s[0]) + "</small>"; }).join("") + "</details>" : "") + (min || pow && poc && (x[2] ? x[0] : c[1]) < m ? "" : poc ? link(pow ? koleo(c[0], "Radomsko", d, x[2] ? x[0] : c[1]) : koleo("Radomsko", c[0], d, x[0]), "Cena i bilet") : '<button type="button" class="tx" data-v="bilety">Ceny PKS</button>') +
         '</span><span class="t">' + hm(x[0]) + (dzis && !min ? "<small>" + za(x[0] - t.m) + "</small>" : "") + "</span></li>";
     }).join("") + "</ul>" + (w.length > ok.ile ? '<button type="button" class="ch" data-dalej>Pokaż więcej</button>' : "");
     else if (ma) h += "<p>" + (l.length ? "Dziś nie ma już takich kursów. Sprawdź jutro." : "Tego dnia nie ma takich kursów bez przesiadki.") + "</p>";
@@ -180,24 +181,56 @@
     $("zrodla").innerHTML = '<ul class="lista">' + [["Autobusy miejskie MPK Radomsko", "Z tabel PDF przewoźnika, sprawdzone " + krotka(M.wydanie) + ". Pokazujemy do " + krotka(M.do), M.url], ["Pociągi: POLREGIO, ŁKA, PKP Intercity", "Plakaty odjazdów i przyjazdów stacji Radomsko (PKP PLK), stan na " + krotka(U.stan) + ". Pokazujemy do " + krotka(U.do), U.przew[0].url]].concat(U.przew.filter(function (p) { return p.t === "autobus"; }).map(function (p) { return [p.n, "Sprawdzone " + krotka(U.spr) + ". Pokazujemy do " + krotka(U.do), p.url]; })).map(function (x) { return '<li style="display:block"><b>' + esc(x[0]) + "</b><small>" + esc(x[1]) + '</small><small><a target="_blank" rel="noopener" href="' + esc(x[2]) + '">Otwórz źródło</a></small></li>'; }).join("") + "</ul>";
   }
 
+  /* ---- bilety ---- */
+  function zl(g) { return (g % 100 ? (g / 100).toFixed(2).replace(".", ",") : g / 100) + " zł"; }
+  // cena normalna MPK w groszach; null, gdy przystanek leży w gminie, której nie ma w cenniku
+  function cenaMpk(a, b) { var x = C && C.strefy[a], y = C && C.strefy[b]; return !x || !y || x === "n" || y === "n" ? null : C.mpk[x === "p" || y === "p" ? "p" : "m"]; }
+  function link(u, t, k) { return '<a class="kup' + (k ? " " + k : "") + '" target="_blank" rel="noopener" href="' + esc(u) + '">' + t + "</a>"; }
+  // KOLEO otwarte od razu na tej trasie, w tym dniu i o tej godzinie; m liczone od północy dnia d
+  function koleo(z, na, d, m) {
+    var s = function (n) { return C && n in C.slug ? C.slug[n] : norm(n).replace(/ /g, "-"); }, a = s(z), b = s(na), dz = plus(d, Math.floor(m / 1440));
+    return "https://koleo.pl/" + (a && b ? "rozklad-pkp/" + a + "/" + b + "/" + dz.split("-").reverse().join("-") + "_" + hm(m) : "");
+  }
+  function bilety() {
+    var tab = function (g, w) { return '<table class="ceny"><thead><tr>' + g.map(function (x) { return '<th scope="col">' + x + "</th>"; }).join("") + "</tr></thead><tbody>" + w.map(function (r) { return "<tr>" + r.map(function (x, i) { return i ? "<td>" + x + "</td>" : '<th scope="row">' + x + "</th>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>"; };
+    var t = teraz();
+    $("bilety").innerHTML = "<h2>Pociągi</h2><p>Bilet kupisz przez internet. Cena zależy od pociągu i dnia.</p>" +
+      '<div class="rz">' + ["Częstochowa", "Piotrków Trybunalski", "Łódź", "Warszawa"].map(function (c) { return link(koleo("Radomsko", c, t.d, t.m), "Kup: " + c); }).join("") + "</div>" +
+      tab(["Przykład z Radomska", "POLREGIO, ŁKA", "PKP Intercity"], [["Częstochowa", "18,20 zł", "6–13,43 zł"], ["Piotrków Tryb.", "18,20 zł", "11,05–17 zł"], ["Łódź Fabryczna", "33,70 zł", "–"], ["Warszawa", "–", "54 zł"]]) +
+      '<p class="cicho">Bilety normalne bez przesiadki, poranne pociągi w poniedziałek 28.12.2026. Sprawdzone ' + krotka(C.spr) + " w KOLEO. PKP Intercity zmienia ceny, zwykle taniej jest z wyprzedzeniem.</p>" +
+      "<h3>Inne miejsca zakupu</h3><div class=\"rz\">" + link("https://koleo.pl/", "KOLEO (wszystkie pociągi)", "dr") + link("https://bilety.polregio.pl/", "POLREGIO", "dr") + link("https://ebilet.intercity.pl/", "PKP Intercity", "dr") + link("https://lka.lodzkie.pl/aplikacje/", "ŁKA (aplikacje)", "dr") + "</div>" +
+      "<h2>Autobusy MPK</h2>" +
+      tab(["Bilet", "Miasto", "Poza miasto"], [["Jednorazowy", "4 zł", "6 zł"], ["Ulgowy 50%", "2 zł", "3 zł"], ["Ulgowy, 70% ceny", "2,80 zł", "4,20 zł"], ["30 dni", "120 zł", "180 zł"], ["30 dni, ulgowy 50%", "60 zł", "90 zł"], ["30 dni, 70% ceny", "84 zł", "126 zł"], ["90 dni", "320 zł", "480 zł"], ["90 dni, ulgowy 50%", "160 zł", "240 zł"], ["90 dni, 70% ceny", "224 zł", "336 zł"]]) +
+      '<p><b>Miasto</b> to Radomsko i gmina Radomsko, na przykład Strzałków, Kietlin, Lipie, Dziepółć. <b>Poza miasto</b> to między innymi Kamieńsk i Gomunice. Dobryszyc i Dmenina nie ma w cenniku, więc o cenę zapytaj w MPK.</p>' +
+      '<p><b>Gdzie kupić:</b> bilet jednorazowy u kierowcy albo z doładowanej karty MPK. Bilety okresowe są tylko na karcie. Na stronie MPK nie ma sprzedaży przez internet.</p>' +
+      '<p><b>Przesiadka:</b> w cenniku nie ma biletu przesiadkowego, więc liczymy osobny bilet na każdy autobus.</p>' +
+      '<p class="uw"><b>Mieszkańcy Radomska mogą jeździć za darmo.</b> Potrzebna jest imienna karta MPK. Dostają ją między innymi uczniowie, osoby od 70 lat i mieszkańcy, którzy rozliczają PIT w Radomsku. Dzieci do 4 lat jeżdżą bez karty.</p>' +
+      '<p>Kartę wyrobisz w Urzędzie Miasta (ul. Tysiąclecia 5) lub w MPK (ul. Narutowicza 59). Telefon do MPK: <a href="tel:+48446835430">44 683 54 30</a>. Za darmo dla wszystkich: 22 września i 1 listopada.</p>' +
+      '<div class="rz">' + link("https://mpk-radomsko.pl/dokumenty/cennik/", "Cennik MPK", "dr") + link("https://mpk-radomsko.pl/wp-content/uploads/2023/09/Uchwala_darmowe_przejazdy_od_01.01.2023.pdf", "Kto jeździ za darmo", "dr") + link("https://mpk-radomsko.pl/wp-content/uploads/2023/09/Wniosek_o_wydanie_karty_2023.pdf", "Wniosek o kartę", "dr") + "</div>" +
+      "<h2>PKS Radomsko</h2><p>Bilet jednorazowy normalny, ceny od 1 lipca 2026.</p>" + tab(["Odległość", "Cena"], C.pks.map(function (x) { return [x[0] + " km", zl(x[1])]; })) +
+      "<p>Nie znaleźliśmy sprzedaży biletów PKS Radomsko przez internet.</p><div class=\"rz\">" + link("http://www.pksradomsko.pl/ceny-biletow/", "Ulgi i bilety miesięczne", "dr") + "</div>" +
+      '<h2>PKS Bełchatów</h2><p>Przewoźnik nie podaje cen na swojej stronie i nie znaleźliśmy tam sprzedaży przez internet. Zapytaj: <a href="tel:+48446333708">44 633 37 08</a>.</p><div class="rz">' + link("https://www.pks.belchatow.pl/kasa-biletow-miesiecznych/", "Bilety miesięczne", "dr") + "</div>" +
+      '<p class="cicho">Ceny MPK i PKS sprawdzone ' + krotka(C.spr) + ". Bilety kupujesz u przewoźnika lub w KOLEO, my ich nie sprzedajemy.</p>";
+  }
+
   /* ---- nawigacja: stan w adresie, więc działa „wstecz” ---- */
   var stan = { v: "odjazdy" };
   function rysuj() {
-    ["dojazd", "odjazdy", "okolice", "linie", "pomoc"].forEach(function (v) { $(v).hidden = v !== stan.v; });
+    ["dojazd", "odjazdy", "okolice", "bilety", "linie", "pomoc"].forEach(function (v) { $(v).hidden = v !== stan.v; });
     document.querySelectorAll("nav button").forEach(function (b) { if (b.dataset.v === stan.v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-    if (stan.v === "odjazdy") { startOdj(); przystanek(); } else if (stan.v === "okolice") okolice(); else if (stan.v === "linie") linia(); else if (stan.v === "dojazd" && window.DOJAZD) DOJAZD.pokaz();
+    if (stan.v === "odjazdy") { startOdj(); przystanek(); } else if (stan.v === "okolice") okolice(); else if (stan.v === "bilety") bilety(); else if (stan.v === "linie") linia(); else if (stan.v === "dojazd" && window.DOJAZD) DOJAZD.pokaz();
   }
   function hash() { return "#" + stan.v + (stan.v === "odjazdy" && stan.p ? "=" + encodeURIComponent(stan.p) + (stan.c ? "&do=" + encodeURIComponent(stan.c) : "") : stan.v === "okolice" ? "=" + encodeURIComponent(ok.cel) + (ok.kier === "do" ? "&do=1" : "") : "="); }
   function ustaw(o) { stan = Object.assign({ v: "odjazdy" }, o); if (stan.v === "okolice") { ok.kier = stan.w || ok.kier; ok.cel = stan.c || ""; ok.wcz = false; ok.ile = 25; } try { history.pushState(null, "", hash()); } catch (e) { } rysuj(); window.scrollTo(0, 0); }
   function zHash() {
-    var m = /^#(dojazd|odjazdy|okolice|linie|pomoc)(?:=([^&]*))?(?:&do=(.*))?$/.exec(location.hash) || [], dk = function (x) { try { return decodeURIComponent(x || ""); } catch (e) { return ""; } };
-    stan = { v: m[1] || pam("rad_widok") || "dojazd" }; if (["dojazd", "odjazdy", "okolice", "linie", "pomoc"].indexOf(stan.v) < 0) stan.v = "dojazd";
+    var m = /^#(dojazd|odjazdy|okolice|bilety|linie|pomoc)(?:=([^&]*))?(?:&do=(.*))?$/.exec(location.hash) || [], dk = function (x) { try { return decodeURIComponent(x || ""); } catch (e) { return ""; } };
+    stan = { v: m[1] || pam("rad_widok") || "dojazd" }; if (["dojazd", "odjazdy", "okolice", "bilety", "linie", "pomoc"].indexOf(stan.v) < 0) stan.v = "dojazd";
     if (stan.v === "odjazdy") { if (idx[dk(m[2])]) stan.p = dk(m[2]); if (stan.p && idx[dk(m[3])]) stan.c = dk(m[3]); }
     if (stan.v === "okolice") { var ce = dk(m[2]); if (m[1]) ok.kier = m[3] ? "do" : "z"; ok.cel = cele[ok.kier].indexOf(ce) >= 0 ? ce : ""; } if (stan.v === "linie") lin = null; if (!m[1]) { try { history.replaceState(null, "", hash()); } catch (e) { } } rysuj();
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || !M) return; var x = b.dataset;
-    if (x.v) { dzien = null; lin = null; if (x.v !== "pomoc") pam("rad_widok", x.v); ustaw({ v: x.v }); }
+    if (x.v) { dzien = null; lin = null; if (x.v !== "pomoc" && x.v !== "bilety") pam("rad_widok", x.v); ustaw({ v: x.v }); }
     else if (x.p) { ileP = 12; ustaw({ p: x.p }); }
     else if ("gps" in x) { b.textContent = "Szukam…"; lokalizuj(); }
     else if (x.d) { dzien = x.d === teraz().d ? null : x.d; ileP = 12; ok.wcz = false; rysuj(); }
@@ -220,15 +253,15 @@
   function zegar() { $("zegar").textContent = hm(teraz().m); }
   function pobierz(n) { return fetch(n, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
   function wczytaj() {
-    return Promise.all([pobierz("miasto.json"), pobierz("okolice.json")]).then(function (r) {
-      M = r[0]; U = r[1]; idx = {}; M.p.forEach(function (s) { idx[s[0]] = 1; }); nazwy = Object.keys(idx);
+    return Promise.all([pobierz("miasto.json"), pobierz("okolice.json"), pobierz("ceny.json")]).then(function (r) {
+      M = r[0]; U = r[1]; C = r[2]; idx = {}; M.p.forEach(function (s) { idx[s[0]] = 1; }); nazwy = Object.keys(idx);
       linie = Object.keys(M.w.reduce(function (a, w) { a[w[0]] = 1; return a; }, {})).sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b); });
       [["z", U.k], ["do", U.p]].forEach(function (z) { var o = {}; z[1].forEach(function (k) { k[6].forEach(function (s) { o[s[0]] = 1; var m = /^(Łódź|Warszawa|Bełchatów|Kraków) /.exec(s[0]); if (m) o[m[1]] = 1; }); }); cele[z[0]] = Object.keys(o); }); zrodla();
     });
   }
   if (/^#\w+$/.test(location.hash)) { try { history.replaceState(null, "", location.hash + "="); } catch (e) { } }
   zegar(); podpowiedzi($("skad"), $("podpS"), function (n) { ileP = 12; ustaw({ p: n }); });
-  if (window.DOJAZD) DOJAZD.start({ M: function () { return M; }, U: function () { return U; }, teraz: teraz, plus: plus, hm: hm, za: za, esc: esc, pobierz: pobierz, uwagi: function (d, l) { var h = uwagiMiasto(d, l); return h ? [h] : []; } });
+  if (window.DOJAZD) DOJAZD.start({ M: function () { return M; }, U: function () { return U; }, teraz: teraz, plus: plus, hm: hm, za: za, esc: esc, cenaMpk: cenaMpk, zl: zl, koleo: koleo, link: link, pobierz: pobierz, uwagi: function (d, l) { var h = uwagiMiasto(d, l); return h ? [h] : []; } });
   wczytaj().then(zHash).then(function () { window.scrollTo(0, 0); }).catch(function () { $("odjazdy").hidden = false; $("start").innerHTML = '<p class="uw">Nie udało się wczytać rozkładu. Sprawdź internet i otwórz aplikację ponownie.</p>'; });
   var ost = Date.now(), pop = "";
   setInterval(function () { // co minutę odświeżamy listy, ale nie w trakcie pisania

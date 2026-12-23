@@ -206,9 +206,22 @@
       return (prz ? '<li><b>' + A.hm(pop.t) + "</b><div>Przesiadka: " + esc(z.n) + ". Czekasz " + cz + " min</div></li>" : "") + "<li><b>" + A.hm(e.od) + "</b><div>" + znak(e.kurs) + " " + czym(e.kurs) + ", kierunek " + esc(e.kurs.k) + "<small>Wsiądź: " + (z.mpk ? "" : "stacja lub dworzec ") + esc(z.n) + "</small><small>Wysiądź o <b>" + A.hm(e.t) + "</b>: " + esc(W[e.do].n) + " (" + e.ile + (e.ile === 1 ? " przystanek" : e.ile % 10 > 1 && e.ile % 10 < 5 && (e.ile < 10 || e.ile > 20) ? " przystanki" : " przystanków") + ")</small></div></li>";
     }).join("") + "<li><b>" + A.hm(o.t) + "</b><div>Jesteś na miejscu: " + esc(S.c.n) + "</div></li></ol>";
   }
+  function bilet(o) { // koszt i zakup dla całej trasy
+    var W = P.W, mpk = [], h = [], pks = false;
+    o.etapy.forEach(function (e) {
+      if (!e.kurs) return; var a = W[e.z].n, b = W[e.do].n, t = e.kurs.typ;
+      if (t === "mpk") mpk.push(A.cenaMpk(a, b));
+      else if (t === "pociag") h.push(A.link(A.koleo(a, b, wynik.c.d, e.od), "Cena i bilet na pociąg " + A.hm(e.od)));
+      else pks = true;
+    });
+    var s = mpk.reduce(function (x, y) { return x + y; }, 0);
+    if (mpk.length) h.unshift("<span>" + (mpk.indexOf(null) >= 0 ? "MPK: tej trasy nie ma w cenniku" : "MPK: <b>" + A.zl(s) + "</b>" + (mpk.length > 1 ? " (" + mpk.length + " bilety)" : "")) + "</span>");
+    if (pks) h.push("<span>PKS: zapytaj o cenę</span>");
+    return h.length ? '<div class="bil">' + h.join("") + "</div>" : "";
+  }
   function karta(o, i) {
     var za = wynik.c.dzis ? o.od - A.teraz().m : null, pas = o.etapy.map(function (e) { return e.typ === "pieszo" ? "<span>pieszo " + e.min + " min</span>" : znak(e.kurs); }).join('<i aria-hidden="true">›</i>');
-    return '<li class="karta"><div class="gora"><strong>' + godz(o.od) + " – " + godz(o.t) + "</strong><span>" + (o.t - o.od) + " min</span></div><p class=\"pas\">" + pas + "</p><p>" + (za === null ? "Wyjdź o " + godz(o.od) : za < 1 ? "<b>Wyjdź teraz</b>" : "Wyjdź <b>" + A.za(za) + "</b>") + ", " + (o.jazd === 1 ? "bez przesiadki" : o.jazd === 2 ? "1 przesiadka" : "2 przesiadki") + "</p><details" + (i ? "" : " open") + "><summary>Szczegóły</summary>" + opis(o) + "</details></li>";
+    return '<li class="karta"><div class="gora"><strong>' + godz(o.od) + " – " + godz(o.t) + "</strong><span>" + (o.t - o.od) + " min</span></div><p class=\"pas\">" + pas + "</p><p>" + (za === null ? "Wyjdź o " + godz(o.od) : za < 1 ? "<b>Wyjdź teraz</b>" : "Wyjdź <b>" + A.za(za) + "</b>") + ", " + (o.jazd === 1 ? "bez przesiadki" : o.jazd === 2 ? "1 przesiadka" : "2 przesiadki") + "</p>" + bilet(o) + "<details" + (i ? "" : " open") + "><summary>Szczegóły</summary>" + opis(o) + "</details></li>";
   }
   function wyniki() {
     var h = stan ? '<p class="' + (/…$/.test(stan) ? "cicho" : "uw") + '" role="status">' + esc(stan) + "</p>" : "";
@@ -220,7 +233,7 @@
     var s = wynik.spacer; if (s && s.min <= 60) h += '<div class="karta spacer"><div class="gora"><strong>Pieszo</strong><span>' + s.min + " min</span></div><p>" + odleglosc(s.m) + mapa(S.z, S.c) + "</p></div>";
     if (wynik.opcje.length) h += '<ul class="karty">' + wynik.opcje.map(karta).join("") + "</ul>";
     else h += "<p>" + (wynik.brakPrzyst === "skad" ? "W pobliżu startu nie ma przystanku." : wynik.brakPrzyst === "dokad" ? "W pobliżu celu nie ma przystanku." : s && s.min <= 20 ? "Najszybciej będzie pieszo." : "Nie znaleźliśmy połączenia w ciągu najbliższej doby.") + "</p>";
-    return h + '<p class="cicho">Czas dojścia liczymy po ulicach i chodnikach, zwykłym tempem. To godziny z rozkładu, bez opóźnień. Kursów PKS Radomsko tu nie ma, bo przewoźnik nie podaje godzin po drodze.</p>';
+    return h + '<p class="cicho">Ceny MPK to bilety normalne. <button type="button" class="tx" data-v="bilety">Ulgi i darmowe przejazdy</button></p><p class="cicho">Czas dojścia liczymy po ulicach i chodnikach, zwykłym tempem. To godziny z rozkładu, bez opóźnień. Kursów PKS Radomsko tu nie ma, bo przewoźnik nie podaje godzin po drodze.</p>';
   }
   function rysuj() {
     if (!A || $("dojazd").hidden) return; if (!P) { $("dojWynik").innerHTML = '<p class="cicho" role="status">' + esc(stan || "Wczytuję mapę dojść…") + "</p>"; return; }
