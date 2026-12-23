@@ -1,0 +1,26 @@
+name: Czy MPK zmieniło rozkład
+
+on:
+  schedule:
+    - cron: "37 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sprawdz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Porównaj listę plików
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if python3 sprawdz.py > wynik.txt; then cat wynik.txt; exit 0; fi
+          cat wynik.txt
+          if [ "$(gh issue list --state open --search 'Nowy rozkład MPK in:title' --json number --jq length)" = "0" ]; then
+            gh issue create --title "Nowy rozkład MPK do wpisania" --body-file wynik.txt
+          fi
