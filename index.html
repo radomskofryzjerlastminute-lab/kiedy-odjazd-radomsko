@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Kiedy odjazd? Rozkład jazdy Radomsko i okolice</title>
+<meta name="description" content="Najbliższe odjazdy autobusów MPK Radomsko oraz pociągów i PKS z Radomska i do Radomska.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17573f">
+<meta property="og:title" content="Kiedy odjazd? Radomsko i okolice">
+<meta property="og:description" content="Autobusy MPK oraz pociągi i PKS z Radomska.">
+<meta property="og:image" content="https://rozklad.radomskolastminute.pl/ikona-512.png">
+<link rel="canonical" href="https://rozklad.radomskolastminute.pl/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:url" content="https://rozklad.radomskolastminute.pl/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header><div class="sr"><img src="ikona.svg" width="52" height="52" alt=""><div><h1>Kiedy odjazd?</h1><p>Radomsko i okolice</p></div><time id="zegar"></time></div></header>
+<nav aria-label="Zakładki"><button type="button" data-v="odjazdy">Odjazdy</button><button type="button" data-v="okolice">Pociągi i PKS</button><button type="button" data-v="linie">Linie</button><button type="button" data-v="pomoc">Pomoc</button></nav>
+<main>
+  <noscript><p>Do działania potrzebny jest włączony JavaScript.</p></noscript>
+  <section id="odjazdy" hidden>
+    <div class="pole"><label for="skad">Przystanek MPK</label><input id="skad" type="search" autocomplete="off" placeholder="Np. Dworzec, Plac 3 Maja, Szpital"><div class="podp" id="podpS" hidden></div></div>
+    <div id="start"></div>
+    <div id="przyst"></div>
+  </section>
+  <section id="okolice" hidden></section>
+  <section id="linie" hidden></section>
+  <section id="pomoc" hidden>
+    <h2>Skąd są godziny</h2>
+    <div id="zrodla"></div>
+    <p class="uw">To godziny z rozkładu, a nie położenie pojazdów na żywo. Przed ważną podróżą sprawdź komunikaty przewoźnika.</p>
+    <h2>Czego tu nie ma</h2>
+    <p>Powrotów autobusami PKS Radomsko, prywatnych busów oraz kursów PKS z innych miejscowości. Tabliczka PKS nie podaje godzin przyjazdu.</p>
+    <h2>Dodaj do ekranu telefonu</h2>
+    <p><b>Android (Chrome):</b> menu ⋮, potem „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”.</p>
+    <p><b>iPhone (Safari):</b> „Udostępnij”, potem „Do ekranu początkowego”.</p>
+    <h2>Więcej dla Radomska</h2>
+    <p><a href="https://aplikacje.radomskolastminute.pl/">Wszystkie aplikacje Radomsko Last Minute</a></p>
+    <h2>Kontakt</h2>
+    <p>Coś się nie zgadza? Napisz: <a href="mailto:kontakt@radomskolastminute.pl?subject=Kiedy%20odjazd%3F%20Radomsko">kontakt@radomskolastminute.pl</a></p>
+    <p class="cicho">Radomsko Last Minute. Aplikacja nieoficjalna, niezwiązana z przewoźnikami. Ulubione i lokalizacja zostają w Twoim telefonie. Położenie przystanków: © autorzy <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
+  </section>
+</main>
+<script src="app.js?v=1"></script>
+</body>
+</html>

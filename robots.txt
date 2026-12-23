@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rozklad.radomskolastminute.pl/sitemap.xml
