@@ -183,17 +183,17 @@
   /* ---- nawigacja: stan w adresie, więc działa „wstecz” ---- */
   var stan = { v: "odjazdy" };
   function rysuj() {
-    ["odjazdy", "okolice", "linie", "pomoc"].forEach(function (v) { $(v).hidden = v !== stan.v; });
+    ["dojazd", "odjazdy", "okolice", "linie", "pomoc"].forEach(function (v) { $(v).hidden = v !== stan.v; });
     document.querySelectorAll("nav button").forEach(function (b) { if (b.dataset.v === stan.v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-    if (stan.v === "odjazdy") { startOdj(); przystanek(); } else if (stan.v === "okolice") okolice(); else if (stan.v === "linie") linia();
+    if (stan.v === "odjazdy") { startOdj(); przystanek(); } else if (stan.v === "okolice") okolice(); else if (stan.v === "linie") linia(); else if (stan.v === "dojazd" && window.DOJAZD) DOJAZD.pokaz();
   }
   function hash() { return "#" + stan.v + (stan.v === "odjazdy" && stan.p ? "=" + encodeURIComponent(stan.p) + (stan.c ? "&do=" + encodeURIComponent(stan.c) : "") : stan.v === "okolice" ? "=" + encodeURIComponent(ok.cel) + (ok.kier === "do" ? "&do=1" : "") : "="); }
   function ustaw(o) { stan = Object.assign({ v: "odjazdy" }, o); if (stan.v === "okolice") { ok.kier = stan.w || ok.kier; ok.cel = stan.c || ""; ok.wcz = false; ok.ile = 25; } try { history.pushState(null, "", hash()); } catch (e) { } rysuj(); window.scrollTo(0, 0); }
   function zHash() {
-    var m = /^#(odjazdy|okolice|linie|pomoc)(?:=([^&]*))?(?:&do=(.*))?$/.exec(location.hash) || [], dk = function (x) { try { return decodeURIComponent(x || ""); } catch (e) { return ""; } };
-    stan = { v: m[1] || pam("rad_widok") || "odjazdy" }; if (["odjazdy", "okolice", "linie", "pomoc"].indexOf(stan.v) < 0) stan.v = "odjazdy";
+    var m = /^#(dojazd|odjazdy|okolice|linie|pomoc)(?:=([^&]*))?(?:&do=(.*))?$/.exec(location.hash) || [], dk = function (x) { try { return decodeURIComponent(x || ""); } catch (e) { return ""; } };
+    stan = { v: m[1] || pam("rad_widok") || "dojazd" }; if (["dojazd", "odjazdy", "okolice", "linie", "pomoc"].indexOf(stan.v) < 0) stan.v = "dojazd";
     if (stan.v === "odjazdy") { if (idx[dk(m[2])]) stan.p = dk(m[2]); if (stan.p && idx[dk(m[3])]) stan.c = dk(m[3]); }
-    if (stan.v === "okolice") { var ce = dk(m[2]); if (m[1]) ok.kier = m[3] ? "do" : "z"; ok.cel = cele[ok.kier].indexOf(ce) >= 0 ? ce : ""; } if (stan.v === "linie") lin = null; rysuj();
+    if (stan.v === "okolice") { var ce = dk(m[2]); if (m[1]) ok.kier = m[3] ? "do" : "z"; ok.cel = cele[ok.kier].indexOf(ce) >= 0 ? ce : ""; } if (stan.v === "linie") lin = null; if (!m[1]) { try { history.replaceState(null, "", hash()); } catch (e) { } } rysuj();
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || !M) return; var x = b.dataset;
@@ -214,7 +214,7 @@
     else if (x.s) { lin.s = x.s; linia(); window.scrollTo(0, 0); }
     else if ("wstecz" in x) { if (lin.s) lin.s = null; else lin = null; linia(); }
   });
-  document.addEventListener("change", function (e) { if (e.target.type === "date" && e.target.value) { dzien = e.target.value === teraz().d ? null : e.target.value; ileP = 12; ok.wcz = false; rysuj(); } });
+  document.addEventListener("change", function (e) { if (e.target.type === "date" && e.target.value && e.target.id !== "dData") { dzien = e.target.value === teraz().d ? null : e.target.value; ileP = 12; ok.wcz = false; rysuj(); } });
   window.addEventListener("popstate", function () { if (M) zHash(); });
 
   function zegar() { $("zegar").textContent = hm(teraz().m); }
@@ -228,11 +228,12 @@
   }
   if (/^#\w+$/.test(location.hash)) { try { history.replaceState(null, "", location.hash + "="); } catch (e) { } }
   zegar(); podpowiedzi($("skad"), $("podpS"), function (n) { ileP = 12; ustaw({ p: n }); });
+  if (window.DOJAZD) DOJAZD.start({ M: function () { return M; }, U: function () { return U; }, teraz: teraz, plus: plus, hm: hm, za: za, esc: esc, pobierz: pobierz, uwagi: function (d, l) { var h = uwagiMiasto(d, l); return h ? [h] : []; } });
   wczytaj().then(zHash).then(function () { window.scrollTo(0, 0); }).catch(function () { $("odjazdy").hidden = false; $("start").innerHTML = '<p class="uw">Nie udało się wczytać rozkładu. Sprawdź internet i otwórz aplikację ponownie.</p>'; });
   var ost = Date.now(), pop = "";
   setInterval(function () { // co minutę odświeżamy listy, ale nie w trakcie pisania
     zegar(); var t = teraz().m; if (!M || t === pop) return; pop = t;
-    var a = document.activeElement; if (a && a.tagName === "INPUT" || document.querySelector("details[open]")) return;
+    var a = document.activeElement; if (stan.v === "dojazd") { if (!a || a.tagName !== "INPUT") DOJAZD.minuta(); return; } if (a && a.tagName === "INPUT" || document.querySelector("details[open]")) return;
     if (stan.v === "okolice") okolice(); else if (stan.v === "odjazdy" && stan.p) przystanek();
   }, 5000);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && Date.now() - ost > 36e5) { ost = Date.now(); wczytaj().then(rysuj).catch(function () { }); } });

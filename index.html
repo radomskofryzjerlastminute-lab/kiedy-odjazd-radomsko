@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kiedy odjazd? Rozkład jazdy Radomsko i okolice</title>
-<meta name="description" content="Najbliższe odjazdy autobusów MPK Radomsko oraz pociągów i PKS z Radomska i do Radomska.">
+<meta name="description" content="Jak dojechać: trasa od drzwi do drzwi, czas dojścia i przesiadki. Odjazdy autobusów MPK Radomsko oraz pociągów i PKS z Radomska i do Radomska.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17573f">
 <meta property="og:title" content="Kiedy odjazd? Radomsko i okolice">
@@ -16,13 +16,22 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikona-180.png">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header><div class="sr"><img src="ikona.svg" width="52" height="52" alt=""><div><h1>Kiedy odjazd?</h1><p>Radomsko i okolice</p></div><time id="zegar"></time></div></header>
-<nav aria-label="Zakładki"><button type="button" data-v="odjazdy">Odjazdy</button><button type="button" data-v="okolice">Pociągi i PKS</button><button type="button" data-v="linie">Linie</button><button type="button" data-v="pomoc">Pomoc</button></nav>
+<nav aria-label="Zakładki"><button type="button" data-v="dojazd">Dojazd</button><button type="button" data-v="odjazdy">Odjazdy</button><button type="button" data-v="okolice">Pociągi i PKS</button><button type="button" data-v="linie">Linie</button><button type="button" data-v="pomoc">Pomoc</button></nav>
 <main>
   <noscript><p>Do działania potrzebny jest włączony JavaScript.</p></noscript>
+  <section id="dojazd" hidden>
+    <div class="trasaPola">
+      <div class="pole"><label for="dSkad">Skąd</label><div class="wiersz"><input id="dSkad" type="text" autocomplete="off" placeholder="Moja lokalizacja, adres lub przystanek"><button type="button" class="ch" id="dGps">Tu jestem</button></div><div class="podp" id="podpSk" hidden></div></div>
+      <div class="pole"><label for="dDokad">Dokąd</label><div class="wiersz"><input id="dDokad" type="text" autocomplete="off" placeholder="Np. szpital, Reymonta 12, Kamieńsk"><button type="button" class="ch" id="dZamien" aria-label="Zamień start i cel">⇅</button></div><div class="podp" id="podpDo" hidden></div></div>
+    </div>
+    <div class="rz"><button type="button" class="ch" id="dTeraz">Teraz</button><button type="button" class="ch" id="dPozniej">Inny czas</button><span class="rz" id="dKiedy" hidden><input type="date" id="dData" aria-label="Dzień wyjazdu"><input type="time" id="dGodz" aria-label="Godzina wyjazdu"></span></div>
+    <div id="dOstatnie"></div>
+    <div id="dojWynik"></div>
+  </section>
   <section id="odjazdy" hidden>
     <div class="pole"><label for="skad">Przystanek MPK</label><input id="skad" type="search" autocomplete="off" placeholder="Np. Dworzec, Plac 3 Maja, Szpital"><div class="podp" id="podpS" hidden></div></div>
     <div id="start"></div>
@@ -43,9 +52,10 @@
     <p><a href="https://aplikacje.radomskolastminute.pl/">Wszystkie aplikacje Radomsko Last Minute</a></p>
     <h2>Kontakt</h2>
     <p>Coś się nie zgadza? Napisz: <a href="mailto:kontakt@radomskolastminute.pl?subject=Kiedy%20odjazd%3F%20Radomsko">kontakt@radomskolastminute.pl</a></p>
-    <p class="cicho">Radomsko Last Minute. Aplikacja nieoficjalna, niezwiązana z przewoźnikami. Ulubione i lokalizacja zostają w Twoim telefonie. Położenie przystanków: © autorzy <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
+    <p class="cicho">Radomsko Last Minute. Aplikacja nieoficjalna, niezwiązana z przewoźnikami. Ulubione, ostatnie cele i lokalizacja zostają w Twoim telefonie. Wyjątek: „Pokaż drogę na mapie” otwiera Mapy Google i przekazuje im oba punkty. Położenie przystanków, adresy i drogi piesze: © autorzy <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
   </section>
 </main>
-<script src="app.js?v=1"></script>
+<script src="dojazd.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
