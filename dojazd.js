@@ -220,12 +220,12 @@
     return h.length ? '<div class="bil">' + h.join("") + "</div>" : "";
   }
   function karta(o, i) {
-    var za = wynik.c.dzis ? o.od - A.teraz().m : null, pas = o.etapy.map(function (e) { return e.typ === "pieszo" ? "<span>pieszo " + e.min + " min</span>" : znak(e.kurs); }).join('<i aria-hidden="true">›</i>');
+    var za = wynik.c.dzis ? o.od - A.teraz().m : null, pas = o.etapy.map(function (e) { return e.typ === "pieszo" ? "<span>🚶 " + e.min + " min</span>" : znak(e.kurs); }).join('<i aria-hidden="true">›</i>');
     return '<li class="karta"><div class="gora"><strong>' + godz(o.od) + " – " + godz(o.t) + "</strong><span>" + (o.t - o.od) + " min</span></div><p class=\"pas\">" + pas + "</p><p>" + (za === null ? "Wyjdź o " + godz(o.od) : za < 1 ? "<b>Wyjdź teraz</b>" : "Wyjdź <b>" + A.za(za) + "</b>") + ", " + (o.jazd === 1 ? "bez przesiadki" : o.jazd === 2 ? "1 przesiadka" : "2 przesiadki") + "</p>" + bilet(o) + "<details" + (i ? "" : " open") + "><summary>Szczegóły</summary>" + opis(o) + "</details></li>";
   }
   function wyniki() {
     var h = stan ? '<p class="' + (/…$/.test(stan) ? "cicho" : "uw") + '" role="status">' + esc(stan) + "</p>" : "";
-    if (!S.z && !stan) h += '<button type="button" class="ch glowny" data-polozenie>Użyj mojego położenia</button><p class="cicho">Znajdziemy najbliższy przystanek i policzymy czas dojścia. Położenie zostaje w Twoim telefonie.</p>';
+    if (!S.z && !stan) h += (S.c ? '<button type="button" class="ch glowny" data-polozenie><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.500"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Jadę stąd, gdzie jestem</button>' : "");
     if (S.z && !S.c) { var b = P.najblizsze(S.z, 4); if (b.length) h += "<h2>Najbliższe przystanki</h2><div class=\"rz\">" + b.map(function (x) { return '<button type="button" class="ch" data-p="' + esc(x.n) + '">' + esc(x.n) + "<br><small>" + x.min + " min pieszo, " + odleglosc(x.m) + "</small></button>"; }).join("") + "</div>"; }
     if (!wynik) return h;
     [S.z.uw && "Start: " + S.z.uw, S.c.uw && "Cel: " + S.c.uw].filter(Boolean).forEach(function (u) { h += '<p class="uw">' + esc(u) + "</p>"; });
@@ -239,8 +239,8 @@
     if (!A || $("dojazd").hidden) return; if (!P) { $("dojWynik").innerHTML = '<p class="cicho" role="status">' + esc(stan || "Wczytuję mapę dojść…") + "</p>"; return; }
     var a = document.activeElement; if (a !== $("dSkad")) $("dSkad").value = S.z ? S.z.n : ""; if (a !== $("dDokad")) $("dDokad").value = S.c ? S.c.n : "";
     $("dTeraz").setAttribute("aria-pressed", String(!S.d)); $("dPozniej").setAttribute("aria-pressed", String(!!S.d)); $("dKiedy").hidden = !S.d; if (S.d) { $("dData").value = S.d; $("dGodz").value = S.t; }
-    var c = S.c ? [] : pamiec(); $("dOstatnie").innerHTML = c.length ? "<h2>Ostatnie cele</h2><div class=\"rz\">" + c.map(function (x, i) { return '<button type="button" class="ch" data-cel-nr="' + i + '">' + esc(x.n) + "</button>"; }).join("") + "</div>" : "";
-    $("dojWynik").innerHTML = wyniki(); if ($("minutekBox")) $("minutekBox").hidden = !!S.c; // kotek tylko, zanim wybierzesz cel
+    var c = S.c ? [] : pamiec(); $("dOstatnie").innerHTML = c.length ? "<h2>Ostatnio</h2><div class=\"rz\">" + c.map(function (x, i) { return '<button type="button" class="ch" data-cel-nr="' + i + '">' + esc(x.n) + "</button>"; }).join("") + "</div>" : "";
+    $("dojWynik").innerHTML = wyniki(); if ($("minutekBox")) $("minutekBox").hidden = !!S.c; $("dSzybkie").hidden = !!S.c; // kotek tylko, zanim wybierzesz cel
   }
   function pole(inp, box, ktore) {
     var l = [], poz = -1;
@@ -267,6 +267,7 @@
       $("dojWynik").addEventListener("click", function (e) { if (e.target.closest("[data-polozenie]")) gps(); });
       $("dGps").onclick = function () { gps(); };
       $("dZamien").onclick = function () { var x = S.z; S.z = S.c; S.c = x; [S.z, S.c].forEach(function (m) { if (m) m.zas = null; }); stan = ""; policz(); };
+      $("dSzybkie").addEventListener("click", function (e) { var b = e.target.closest("[data-szybki]"); if (!b || !P) return; var q = b.dataset.szybki, l = P.znajdz(q), k = l.filter(function (x) { return x.n === q || x.n.indexOf(q) === 0; })[0] || l[0]; if (!k) return; S.c = P.miejsce(k); zapisz(k); stan = ""; if (S.z) policz(); else gps(); window.scrollTo(0, 0); });
       $("dTeraz").onclick = function () { S.d = S.t = ""; policz(); };
       $("dPozniej").onclick = function () { if (!S.d) { var t = A.teraz(); S.d = t.d; S.t = A.hm(t.m); policz(); } };
       $("dData").onchange = function (e) { e.stopPropagation(); if (this.value) { S.d = this.value; policz(); } }; $("dGodz").onchange = function () { if (this.value) { S.t = this.value; policz(); } };

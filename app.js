@@ -72,7 +72,7 @@
     var g = function (n, d) { return '<button type="button" class="ch" data-p="' + esc(n) + '">' + esc(n) + (d ? "<br><small>" + d + " m</small>" : "") + "</button>"; };
     if (u.length) h += "<h2>Ulubione</h2><div class=\"rz\">" + u.map(function (n) { return g(n); }).join("") + "</div>";
     if (gps && gps.length) h += '<h2 style="margin-top:18px">Najbliżej Ciebie</h2><div class="rz">' + gps.map(function (x) { return g(x[0], x[1]); }).join("") + '</div><p class="cicho">Odległość w linii prostej.</p>';
-    else h += '<button type="button" class="ch glowny" data-gps style="margin-top:12px">Znajdź najbliższe przystanki</button>' + (gps ? '<p class="cicho">' + (gps.brak || "") + "</p>" : "");
+    else h += '<button type="button" class="ch glowny" data-gps style="margin-top:12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.500"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Najbliższe przystanki</button>' + (gps ? '<p class="cicho">' + (gps.brak || "") + "</p>" : "");
     h += '<h2 style="margin-top:18px">Często szukane</h2><div class="rz">' + ["Dworzec PKP/PKS", "Plac 3 Maja", "Jagiellońska Szpital", "Jagiellońska Pętla", "Kamieńsk Pętla"].filter(function (n) { return idx[n]; }).map(function (n) { return g(n); }).join("") + "</div>";
     $("start").innerHTML = h;
   }
